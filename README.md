@@ -4,6 +4,9 @@
 
 <a href="https://github.com/juanmaneo/snoutwire/actions/workflows/ci.yml"><img src="https://github.com/juanmaneo/snoutwire/actions/workflows/ci.yml/badge.svg?branch=main" alt="Tests passing" /></a>
 
+> [!WARNING]
+> **Work in progress.** Nothing here is stable yet: APIs, layout, and behavior can change at any time.
+
 Snoutwire is a peer-to-peer VPN for Linux. Nodes discover each other through IPFS and establish
 encrypted tunnels after a mandatory post-quantum key exchange. If direct UDP is blocked, Snoutwire
 can relay encrypted traffic through IPFS circuits.
