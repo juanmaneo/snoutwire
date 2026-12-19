@@ -2,6 +2,8 @@
 
 # Snoutwire
 
+<a href="https://codecov.io/gh/juanmaneo/snoutwire"><img src="https://codecov.io/gh/juanmaneo/snoutwire/branch/main/graph/badge.svg" alt="Coverage" /></a>
+
 Snoutwire is a peer-to-peer VPN for Linux. Nodes discover each other through IPFS and establish
 encrypted tunnels after a mandatory post-quantum key exchange. If direct UDP is blocked, Snoutwire
 can relay encrypted traffic through IPFS circuits.
