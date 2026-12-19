@@ -1,0 +1,9 @@
+/target
+**/*.profraw
+/coverage
+
+/proofs/creusot/verif
+/proofs/creusot/.why3find
+**/.validation/
+**/__pycache__/
+/proofs/creusot/target/

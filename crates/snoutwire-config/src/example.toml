@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-FileCopyrightText: 2026 Snoutwire contributors
+[general]
+instance = "snoutwire"
+frame_pool = 4096
+
+[tunnel]
+name = "snout0"
+address = "10.77.0.1"
+prefix = 30
+listen = "0.0.0.0:7700"
+peer = "192.0.2.2:7700"
+
+[fragmenter]
+max_datagram = 1500
+padding = 0xAC
+
+# Provision exactly 32 random binary bytes on both peers, with restricted permissions.
+# Swap stream_id and peer_stream_id on the other peer. Rotate the key on restart;
+# replay windows are in-memory, not persisted. No control server is provided.
+[encrypt]
+key_file = "/etc/snoutwire/session.key"
+stream_id = 1
+peer_stream_id = 2
+replay_window = 4096
+
+# Always in-band, encrypted, and replay checked. No separate heartbeat socket.
+[heartbeat]
+period_ms = 1000
+timeout_ms = 3000
+
+[monitor]
+snapshot_path = "/run/snoutwire/stats.json"
+interval_ms = 1000
+
+[log]
+level = "info"
+sink = "stdout"

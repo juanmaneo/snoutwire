@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-FileCopyrightText: 2026 Snoutwire contributors
+[package]
+name = "snoutwire-protect"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "QC-LDPC frame protection"
+publish.workspace = true
+
+[dependencies]
+snoutwire-core.workspace = true
+thiserror.workspace = true
+rayon.workspace = true
+
+[lints]
+workspace = true

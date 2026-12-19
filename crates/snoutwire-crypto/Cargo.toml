@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-FileCopyrightText: 2026 Snoutwire contributors
+[package]
+name = "snoutwire-crypto"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Authenticated encryption of opaque frames with RustCrypto XChaCha20-Poly1305"
+publish.workspace = true
+
+# Compatibility feature: RustCrypto is mandatory, including without defaults.
+[features]
+default = ["rustcrypto"]
+rustcrypto = []
+
+[dependencies]
+snoutwire-core.workspace = true
+thiserror.workspace = true
+chacha20poly1305 = { workspace = true, features = ["getrandom"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-FileCopyrightText: 2026 Snoutwire contributors
+---
+# The shims are plain C over vendor SDKs: the analyzer, the bug-prone,
+# portability and performance checks and the brace rule apply. Left out:
+# the readability checks that argue about identifier length or magic
+# numbers; the cast rule that forbids letting void* convert, which is how C
+# returns allocations; the int-to-pointer rule, since a DPDK ring stores
+# void* and the shims keep slot indices in it; the Annex K rule, since glibc
+# has no *_s functions and every call here passes its buffer's size; the
+# analyzer's array-bound check, which follows DPDK's inlined ring copy into
+# an unrolled loop it misreads; the C library return-value rule, which
+# flags snprintf into a buffer sized for its longest output.
+Checks: >
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  misc-*,
+  performance-*,
+  portability-*,
+  readability-braces-around-statements,
+  readability-else-after-return,
+  readability-misleading-indentation,
+  readability-redundant-control-flow,
+  readability-redundant-declaration,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-multi-level-implicit-pointer-conversion,
+  -cert-err33-c,
+  -clang-analyzer-security.ArrayBound,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  -misc-include-cleaner,
+  -performance-no-int-to-ptr
+WarningsAsErrors: '*'
+HeaderFilterRegex: ''
+FormatStyle: file
+...

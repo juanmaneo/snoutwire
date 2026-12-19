@@ -1,0 +1,5 @@
+.git
+target
+coverage
+lcov.info
+**/*.profraw

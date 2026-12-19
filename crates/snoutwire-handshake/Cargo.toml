@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-FileCopyrightText: 2026 Snoutwire contributors
+[package]
+name = "snoutwire-handshake"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "WireGuard Noise IKpsk2 handshake with a pre-shared key, returning transport keys"
+publish.workspace = true
+
+[dependencies]
+blake2.workspace = true
+chacha20poly1305 = { workspace = true, features = ["getrandom"] }
+hmac.workspace = true
+thiserror.workspace = true
+x25519-dalek.workspace = true
+zeroize.workspace = true
+
+[lints]
+workspace = true

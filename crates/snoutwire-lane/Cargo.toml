@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-FileCopyrightText: 2026 Snoutwire contributors
+[package]
+name = "snoutwire-lane"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Snoutwire lanes: a source and a composed function, each run on its own pinned thread"
+publish.workspace = true
+
+[dependencies]
+snoutwire-core.workspace = true
+snoutwire-cpu-cores.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+core_affinity.workspace = true
+
+[lints]
+workspace = true

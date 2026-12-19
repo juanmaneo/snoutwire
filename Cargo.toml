@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-FileCopyrightText: 2026 Snoutwire contributors
+[workspace]
+resolver = "3"
+members = ["crates/*", "bins/*", "xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+authors = ["Snoutwire contributors"]
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+# internal crates
+snoutwire-window = { path = "crates/snoutwire-window" }
+snoutwire-core = { path = "crates/snoutwire-core" }
+snoutwire-cpu-cores = { path = "crates/snoutwire-cpu-cores" }
+snoutwire-fragmenter = { path = "crates/snoutwire-fragmenter" }
+snoutwire-lane = { path = "crates/snoutwire-lane" }
+snoutwire-nic-hal = { path = "crates/snoutwire-nic-hal" }
+
+
+# Mandatory RustCrypto authenticated transport.
+snoutwire-crypto = { path = "crates/snoutwire-crypto" }
+snoutwire-protect = { path = "crates/snoutwire-protect" }
+
+snoutwire-heartbeat = { path = "crates/snoutwire-heartbeat" }
+snoutwire-monitor = { path = "crates/snoutwire-monitor" }
+snoutwire-config = { path = "crates/snoutwire-config" }
+snoutwire-nic-drivers = { path = "crates/snoutwire-nic-drivers" }
+snoutwire-handshake = { path = "crates/snoutwire-handshake" }
+snoutwire-group = { path = "crates/snoutwire-group" }
+snoutwire-ipfs = { path = "crates/snoutwire-ipfs" }
+snoutwire-rosenpass = { path = "crates/snoutwire-rosenpass" }
+rosenpass = { version = "=0.2.3", default-features = false, features = ["log"] }
+stacker = "0.1"
+
+
+anyhow = "1"
+thiserror = "2"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.157"
+toml = "1"
+core_affinity = "0.8"
+crossbeam-queue = "0.3"
+fairway-hash = "0.1.2"
+getifaddrs = "0.6"
+rayon = "1"
+chacha20poly1305 = "0.10"
+blake2 = "0.10"
+hmac = "0.12"
+x25519-dalek = { version = "3", features = ["static_secrets"] }
+ed25519-dalek = "3"
+zeroize = { version = "1", features = ["derive"] }
+subtle = "2"
+data-encoding = "2"
+sha2 = "0.10"
+rustix = { version = "1.1", features = ["process"] }
+tappers = { version = "=0.4.2", default-features = false }
+signal-hook = { version = "0.3", default-features = false }
+pulldown-cmark = { version = "0.13", default-features = false }
+
+[workspace.lints.rust]
+warnings = "deny"
+unsafe_code = "forbid"
+# `cfg(creusot)` is set by the prover only: the contracts of `snoutwire-window`
+# vanish otherwise.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(creusot)"] }
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+unreachable = "warn"
+todo = "warn"
+unimplemented = "warn"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = 1

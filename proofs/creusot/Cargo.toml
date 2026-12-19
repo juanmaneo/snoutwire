@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-FileCopyrightText: 2026 Snoutwire contributors
+# A workspace of its own: `creusot-std` pulls dependency versions and a
+# license the production tree does not carry, and only `cargo creusot` builds
+# this package.
+[workspace]
+
+[package]
+name = "proofs-creusot"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+authors = ["Snoutwire contributors"]
+license = "MIT OR Apache-2.0"
+description = "Creusot proofs of the frame memory model and the fragment layout: the contracts of snoutwire-window and snoutwire-fragmenter's layout, and theorems composed from them"
+publish = false
+
+[features]
+# Verify production HLC independently of the fragment/layout proof suite.
+clock-only = []
+
+[dependencies]
+creusot-std = "0.14.0"
+thiserror = "2"
+
+[lints.rust]
+warnings = "deny"
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(creusot)"] }
