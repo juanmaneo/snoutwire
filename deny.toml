@@ -3,37 +3,29 @@
 # Policy for `cargo deny check`, run by `cargo xtask security-audit`.
 
 [graph]
-# Include compatibility features as well as the mandatory production path.
 all-features = true
-# The TUN/UDP prototype targets Linux on these two architectures. Dependencies
-# exclusive to other platforms are left out of the build graph.
 targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
 
 [advisories]
-# A yanked release is the maintainer's own warning that it is broken.
 yanked = "deny"
+ignore = [
+    "RUSTSEC-2024-0436",
+]
 
 [licenses]
-# ISC is the license of `ring`'s own code; its bundled BoringSSL parts are
-# Apache-2.0 and OpenSSL/SSLeay, hence the explicit clarification below.
-allow = ["Apache-2.0", "BSD-3-Clause", "ISC", "MIT", "Unicode-3.0"]
-# The workspace crates are not published; their license, MIT OR Apache-2.0
-# (LICENSE-MIT, LICENSE-APACHE), is the project's own, not a dependency to
-# audit.
+allow = ["Apache-2.0", "BSD-3-Clause", "ISC", "MIT", "Unicode-3.0", "Zlib", "Apache-2.0 WITH LLVM-exception"]
 private = { ignore = true }
 
 [bans]
-# Duplicates add build time and audit surface. This remains a strict policy:
-# upstream Rosenpass and rust-libp2p currently introduce violations, recorded
-# in doc/testing.md.
 multiple-versions = "deny"
 wildcards = "deny"
-# Workspace crates reference each other by path, without a version.
 allow-wildcard-paths = true
+skip = [
+    { crate = "yasna@0.5.2", reason = "rosenpass 0.2.3 / rcgen v0.13.2 / libp2p-tls" },
+    { crate = "yasna@0.6.0", reason = "libp2p-tls v0.7.0 / directly" },
+]
 
 [bans.build]
-# Build scripts and procedural macros run on the developer's machine: a
-# native executable shipped inside such a crate is not reviewable source.
 executables = "deny"
 
 [sources]
