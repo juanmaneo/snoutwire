@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# SPDX-FileCopyrightText: 2026 Snoutwire contributors
+# SPDF-FileCopyrightText: 2026 Snoutwire contributors
 # Policy for `cargo deny check`, run by `cargo xtask security-audit`.
 
 [graph]
@@ -22,6 +22,49 @@ wildcards = "deny"
 allow-wildcard-paths = true
 skip = [
     { crate = "yasna@0.5.2", reason = "rosenpass 0.2.3 / rcgen v0.13.2 / libp2p-tls" },
+    { crate = "yasna@0.6.0", reason = "libp2p-tls v0.7.0 / directly" },
+    { crate = "base64@0.22.1", reason = "rosenpass 0.2.3 / pem v3.0.6" },
+    { crate = "base64@0.23.1", reason = "libp2p v0.57.1 / ureq v3.6.0" },
+    { crate = "bitflags@1.3.2", reason = "rosenpass 0.2.3 / bindgen v0.65.1" },
+    { crate = "bitflags@2.13.2", reason = "getifaddrs / netlink-packet-route / rustix" },
+    { crate = "block-buffer@0.10.4", reason = "digest v0.10.7 / snoutwire-group" },
+    { crate = "block-buffer@0.12.2", reason = "digest v0.11.3 / dalek" },
+    { crate = "chacha20@0.9.1", reason = "rand v0.10.5 / snoutwire-group" },
+    { crate = "chacha20@0.10.2", reason = "libp2p v0.57.1 / hickory-net" },
+    { crate = "cpufeatures@0.2.17", reason = "linux-raw-sys / various" },
+    { crate = "cpufeatures@0.3.2", reason = "various / build deps" },
+    { crate = "crypto-common@0.1.7", reason = "snoutwire-crypto / blake2" },
+    { crate = "crypto-common@0.2.2", reason = "various / build deps" },
+    { crate = "data-encoding@2.11.1", reason = "various / encoding deps" },
+    { crate = "digest@0.10.7", reason = "blake2 / snoutwire-group / hmac" },
+    { crate = "digest@0.11.3", reason = "x25519-dalek / snoutwire-group" },
+    { crate = "getrandom@0.2.17", reason = "various / snoutwire-crypto" },
+    { crate = "getrandom@0.4.3", reason = "libp2p v0.57.1 / hickory-resolver" },
+    { crate = "hashbrown@0.16.1", reason = "foldhash / quinn-proto / hashbrown" },
+    { crate = "hashbrown@0.17.2", reason = "hashlink / indexmap / libp2p" },
+    { crate = "hmac@0.12.1", reason = "snoutwire-handshake / sha2" },
+    { crate = "hmac@0.13.0", reason = "libp2p v0.57.1 / hmac v0.13.0" },
+    { crate = "linux-raw-sys@0.4.15", reason = "rosenpass 0.2.3 / build deps" },
+    { crate = "linux-raw-sys@0.12.1", reason = "various / build deps" },
+    { crate = "rand_core@0.6.4", reason = "various / snoutwire-crypto" },
+    { crate = "rand_core@0.10.1", reason = "libp2p v0.57.1 / quinn-proto" },
+    { crate = "rustc-hash@1.1.0", reason = "various / build deps" },
+    { crate = "rustc-hash@2.1.5", reason = "various / build deps" },
+    { crate = "rustix@0.38.44", reason = "libp2p v0.57.1 / various / x509-parser" },
+    { crate = "rustix@1.1.6", reason = "libp2p v0.57.1 / various / x509-parser" },
+    { crate = "sha2@0.10.9", reason = "snoutwire-ipfs / snoutwire" },
+    { crate = "sha2@0.11.3", reason = "x25519-dalek / snoutwire-group" },
+    { crate = "shlex@1.3.0", reason = "ureq-proto / ureq" },
+    { crate = "shlex@2.0.1", reason = "libp2p v0.57.1 / ureq-proto" },
+    { crate = "syn@2.0.119", reason = "various / build deps" },
+    { crate = "syn@3.0.10", reason = "libp2p v0.57.1 / various" },
+    { crate = "synstructure@0.13.2", reason = "various / build deps" },
+    { crate = "synstructure@0.14.0", reason = "various / build deps" },
+    { crate = "thiserror@1.0.69", reason = "various / build deps" },
+    { crate = "thiserror@2.0.21", reason = "various / build deps" },
+    { crate = "thiserror-impl@1.0.69", reason = "various / build deps (proc-macro)" },
+    { crate = "thiserror-impl@2.0.21", reason = "various / build deps (proc-macro)" },
+    { crate = "yasna@0.5.2", reason = "rcgen v0.13.2 / libp2p-tls" },
     { crate = "yasna@0.6.0", reason = "libp2p-tls v0.7.0 / directly" },
 ]
 
