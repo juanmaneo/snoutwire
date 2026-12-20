@@ -14,8 +14,8 @@ Every change passes the [quality gates](testing.md#quality-gates). Two of them s
 | `crates/snoutwire-core/` | Frames, clocks, the frame pool, hops, the `Func` and `Source` traits and their composition |
 | `crates/snoutwire-cpu-cores/` | CPU topology, core-to-core latency measurement, placing a lane's workers on cores, pinning |
 | `crates/snoutwire-lane/` | Lanes: chains of worker threads, one function each, joined by hops, with idle policies and statistics |
-| `crates/snoutwire-nic-hal/` | Endpoint traits and in-memory test ports ([OS network adapters](nic-hal.md#layering-and-framing)) |
-| `crates/snoutwire-nic-drivers/` | UDP and TUN endpoints over the OS |
+| `crates/snoutwire-nic-hal/` | Endpoint traits, in-memory test ports, and isolated Linux/FreeBSD adapters ([OS network adapters](nic-hal.md#layering-and-framing)) |
+| `crates/snoutwire-nic-drivers/` | Compatibility re-exports of the HAL's OS endpoints |
 | `crates/snoutwire-fragmenter/` | Fragmentation protocol: cutting frames into fragments, each fragment's `fairway64` tag, reassembly |
 | `crates/snoutwire-crypto/` | Frame encryption (RustCrypto XChaCha20-Poly1305) and the replay window |
 | `crates/snoutwire-protect/` | QC-LDPC frame protection |
@@ -113,8 +113,8 @@ Adding a dependency is a reviewed decision recorded in this table.
 | `sha2` 0.10 | `snoutwire-ipfs` | SHA-256 |
 | `fairway-hash` 0.1.2 | `snoutwire-fragmenter` | The `fairway64` keyed hash of each fragment tag. No dependencies of its own, Apache-2.0 (<https://github.com/juanmaneo/fairway>) |
 | `rayon` 1 | `snoutwire-protect` | Threads that share a burst of frames in the QC-LDPC function |
-| `tappers` 0.4.2 (pinned, defaults off) | `snoutwire-nic-drivers` | Safe Linux TUN creation, configuration and nonblocking I/O, with no prebuilt native executables |
-| `rustix` 1.1 | `snoutwire-ipfs`, binary | Safe process, thread and file-system system calls (parent-death signal, thread names, privileges) |
+| `tappers` 0.4.2 (pinned, defaults off) | `snoutwire-nic-hal` (Linux) | Safe Linux TUN creation, configuration and nonblocking I/O, with no prebuilt native executables |
+| `rustix` 1.1 | `snoutwire-nic-hal`, `snoutwire-ipfs`, binary | Safe OS process, thread, file-system and system-information calls; Linux privilege restrictions and native FreeBSD TUN support |
 | `getifaddrs` 0.6 | binary | Local interface addresses for discovery |
 | `libp2p` 0.57 (defaults off) | `snoutwire-ipfs` | The IPFS node: TCP, QUIC, DNS, Noise, Yamux, gossipsub, Kademlia, identify, AutoNAT, circuit relay, DCUtR, mDNS and request-response |
 | `tokio` 1, `futures` 0.3 | `snoutwire-ipfs` | The IPFS worker's async runtime |

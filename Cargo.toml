@@ -29,7 +29,6 @@ snoutwire-protect = { path = "crates/snoutwire-protect" }
 snoutwire-heartbeat = { path = "crates/snoutwire-heartbeat" }
 snoutwire-monitor = { path = "crates/snoutwire-monitor" }
 snoutwire-config = { path = "crates/snoutwire-config" }
-snoutwire-nic-drivers = { path = "crates/snoutwire-nic-drivers" }
 snoutwire-handshake = { path = "crates/snoutwire-handshake" }
 snoutwire-group = { path = "crates/snoutwire-group" }
 snoutwire-ipfs = { path = "crates/snoutwire-ipfs" }

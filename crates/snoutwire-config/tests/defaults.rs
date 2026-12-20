@@ -22,7 +22,7 @@ fn default_config_matches_the_documented_values() {
     assert_eq!(
         config.tunnel,
         Tunnel {
-            name: "snout0".to_owned(),
+            name: "tun0".to_owned(),
             address: IpAddr::from([10, 77, 0, 1]),
             prefix: 30,
             listen: SocketAddr::from(([0, 0, 0, 0], 7700)),

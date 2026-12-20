@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // SPDX-FileCopyrightText: 2026 Snoutwire contributors
 #![forbid(unsafe_code)]
+#![cfg(target_os = "linux")]
 #![allow(clippy::expect_used)]
 use std::env;
 use std::io::{self, ErrorKind};
@@ -8,8 +9,7 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::process::Command;
 use std::time::{Duration, Instant};
 
-use snoutwire_nic_drivers::TunEndpoint;
-use snoutwire_nic_hal::DatagramEndpoint;
+use snoutwire_nic_hal::{DatagramEndpoint, TunEndpoint};
 
 const MARKER: &str = "SNOUTWIRE_TUN_TEST_IN_NAMESPACE";
 const NAME: &str = "snout0";
@@ -107,6 +107,7 @@ fn tun_endpoint_round_trips_packets_in_a_namespace() {
 
     let mut tun = TunEndpoint::open(NAME, IpAddr::V4(LOCAL), 24, 1500)
         .expect("a tun device in the namespace");
+    assert_eq!(tun.name(), NAME);
     assert!(
         TunEndpoint::open(NAME, IpAddr::V4(PEER), 16, 1400).is_err(),
         "an existing interface must not be attached or reconfigured"

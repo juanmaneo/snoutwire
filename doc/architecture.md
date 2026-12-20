@@ -144,8 +144,8 @@ The runtime enforces no rate. For the reference target and measured throughput, 
 | `snoutwire-window` | The frame window within a pool slot: headroom and frame length. |
 | `snoutwire-cpu-cores` | CPU topology, one-way latency measurement and pinning (used by `snout cores` and `snoutwire-lane`). |
 | `snoutwire-lane` | Workers, hops, and chains of functions built into lanes. |
-| `snoutwire-nic-hal` | The `DatagramEndpoint` and `AddressedEndpoint` traits, and in-memory ports for tests. |
-| `snoutwire-nic-drivers` | `UdpEndpoint` (connected OS UDP socket), `UdpMesh` (unconnected) and `TunEndpoint` (TUN device). |
+| `snoutwire-nic-hal` | Endpoint traits, in-memory test ports, and isolated Linux/FreeBSD platform adapters for UDP, TUN, hostname, CPU topology, resolver setup and runtime restrictions. |
+| `snoutwire-nic-drivers` | Compatibility re-exports of the OS endpoints from `snoutwire-nic-hal`. |
 | `snoutwire-fragmenter` | The fragmenter, the reassembler, the size stream and the fairway tag. |
 | `snoutwire-protect` | QC-LDPC protection, unprotect and check, and the worker pool for bursts. |
 | `snoutwire-crypto` | XChaCha20-Poly1305 sealing and opening of fragments (`ChaCha20Poly1305Cipher`), and the replay window. |

@@ -2,16 +2,11 @@
 // SPDX-FileCopyrightText: 2026 Snoutwire contributors
 #![forbid(unsafe_code)]
 use std::collections::BTreeMap;
-use std::fs;
-use std::path::Path;
-
-use core_affinity::CoreId;
 
 use crate::error::CoresError;
 
-/// The usable logical CPUs grouped by physical core. Two logical CPUs share a
-/// physical core when the kernel lists the same hardware threads for both in
-/// `thread_siblings_list`.
+/// The usable logical CPUs grouped by physical core. The OS adapter supplies
+/// the sibling list for each usable CPU.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Topology {
     physical: Vec<Vec<usize>>,
@@ -19,7 +14,12 @@ pub struct Topology {
 
 impl Topology {
     pub fn read() -> Result<Self, CoresError> {
-        read_from(Path::new("/sys/devices/system/cpu"))
+        let usable: Vec<usize> = core_affinity::get_core_ids()
+            .unwrap_or_default()
+            .into_iter()
+            .map(|core| core.id)
+            .collect();
+        from_sibling_lists(snoutwire_nic_hal::cpu_sibling_lists(&usable))
     }
 
     /// Groups `(cpu, siblings)` pairs by their sibling lists. The physical
@@ -63,18 +63,18 @@ impl Topology {
     }
 }
 
-fn read_from(root: &Path) -> Result<Topology, CoresError> {
-    let usable = core_affinity::get_core_ids().unwrap_or_default();
-    let mut cpus = Vec::with_capacity(usable.len());
-    for CoreId { id } in usable {
-        let path = root.join(format!("cpu{id}/topology/thread_siblings_list"));
-        let text = fs::read_to_string(path).map_err(|error| CoresError::Topology {
-            cpu: id,
-            reason: error.to_string(),
-        })?;
-        cpus.push((id, parse_list(&text)?));
-    }
-    Ok(Topology::from_siblings(cpus))
+fn from_sibling_lists(
+    lists: Result<Vec<(usize, String)>, snoutwire_nic_hal::CpuTopologyError>,
+) -> Result<Topology, CoresError> {
+    let lists = lists.map_err(|error| CoresError::Topology {
+        cpu: error.cpu,
+        reason: error.reason,
+    })?;
+    lists
+        .into_iter()
+        .map(|(cpu, siblings)| parse_list(&siblings).map(|siblings| (cpu, siblings)))
+        .collect::<Result<Vec<_>, _>>()
+        .map(Topology::from_siblings)
 }
 
 /// Parses a kernel CPU list such as `0`, `0,8` or `0-1,8-9`.
@@ -107,50 +107,42 @@ pub fn parse_list(text: &str) -> Result<Vec<usize>, CoresError> {
 mod tests {
     use super::*;
 
-    fn temp_root(name: &str) -> std::path::PathBuf {
-        std::env::temp_dir().join(format!("snoutwire-{name}-{}", std::process::id()))
-    }
-
-    fn write_siblings(root: &Path, cpu: usize, text: &str) {
-        let dir = root.join(format!("cpu{cpu}/topology"));
-        fs::create_dir_all(&dir).expect("temporary sysfs directory");
-        fs::write(dir.join("thread_siblings_list"), text).expect("temporary sysfs file");
+    #[test]
+    fn read_maps_a_platform_topology_error_to_the_cpu_error() {
+        let error = from_sibling_lists(Err(snoutwire_nic_hal::CpuTopologyError {
+            cpu: 4,
+            reason: "unreadable".into(),
+        }))
+        .expect_err("failed topology read");
+        assert_eq!(
+            error,
+            CoresError::Topology {
+                cpu: 4,
+                reason: "unreadable".into(),
+            }
+        );
     }
 
     #[test]
-    fn read_reports_a_missing_sysfs_topology_file() {
-        let root = temp_root("missing");
-        let error = read_from(&root).expect_err("missing sysfs entry must fail");
-        assert!(matches!(error, CoresError::Topology { .. }));
+    fn read_parses_and_groups_platform_sibling_lists() {
+        let topology = from_sibling_lists(Ok(vec![
+            (0, "0,4".into()),
+            (4, "0,4".into()),
+            (1, "1,5".into()),
+        ]))
+        .expect("sibling lists");
+        assert_eq!(topology.physical_cores(), &[vec![0, 4], vec![1]]);
     }
 
     #[test]
-    fn read_groups_the_siblings_of_every_usable_cpu() {
-        let usable: Vec<usize> = core_affinity::get_core_ids()
-            .unwrap_or_default()
-            .into_iter()
-            .map(|core| core.id)
-            .collect();
-        let root = temp_root("siblings");
-        for &cpu in &usable {
-            write_siblings(&root, cpu, &format!("{cpu}\n"));
-        }
-        let topology = read_from(&root).expect("every sibling list is readable");
-        let mut covered: Vec<usize> = topology.physical_cores().concat();
-        covered.sort_unstable();
-        assert_eq!(covered, usable);
-    }
-
-    #[test]
-    fn read_rejects_a_sibling_list_that_is_not_a_cpu_list() {
-        let cpu = core_affinity::get_core_ids()
-            .unwrap_or_default()
-            .first()
-            .map(|core| core.id)
-            .expect("the test host runs on at least one usable CPU");
-        let root = temp_root("garbage");
-        write_siblings(&root, cpu, "not a list");
-        let error = read_from(&root).expect_err("garbage sibling list must fail");
-        assert!(matches!(error, CoresError::Parse { .. }));
+    fn read_rejects_a_platform_sibling_list_that_is_not_a_cpu_list() {
+        let error = from_sibling_lists(Ok(vec![(0, "not a list".into())]))
+            .expect_err("invalid sibling list");
+        assert_eq!(
+            error,
+            CoresError::Parse {
+                text: "not a list".into(),
+            }
+        );
     }
 }

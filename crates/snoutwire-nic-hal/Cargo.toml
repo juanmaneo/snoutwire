@@ -7,11 +7,18 @@ edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
-description = "Datagram endpoint boundary and bounded in-memory ports"
+description = "Datagram endpoint traits, Linux and FreeBSD adapters, and bounded in-memory ports"
 publish.workspace = true
 
 [dependencies]
 crossbeam-queue.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+tappers.workspace = true
+rustix = { workspace = true, features = ["process", "system", "thread"] }
+
+[target.'cfg(target_os = "freebsd")'.dependencies]
+rustix = { workspace = true, features = ["fs", "process", "system"] }
 
 [lints]
 workspace = true

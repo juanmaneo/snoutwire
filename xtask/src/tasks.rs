@@ -7,7 +7,7 @@ use crate::error::XtaskError;
 use crate::exec::{Invocation, Runner, is_on_path};
 use crate::{banned, doc};
 
-pub const NETWORK_CRATE: &str = "snoutwire-nic-drivers";
+pub const NETWORK_CRATE: &str = "snoutwire-nic-hal";
 pub const DEV_IMAGE: &str = "snoutwire-dev";
 pub const CREUSOT_VERSION: &str = "0.14.0";
 pub const CREUSOT_REPOSITORY: &str = "https://github.com/creusot-rs/creusot";

@@ -4,8 +4,8 @@ Snoutwire uses the operating system's network interfaces and standard kernel dri
 
 ## Layering and framing
 
-- `snoutwire-nic-hal` (safe Rust): the `DatagramEndpoint` and `AddressedEndpoint` traits and bounded in-memory ports.
-- `snoutwire-nic-drivers` (safe Rust): the OS endpoints `UdpEndpoint`, `UdpMesh` and `TunEndpoint`.
+- `snoutwire-nic-hal` (safe Rust): endpoint traits, bounded in-memory ports, and Linux/FreeBSD OS adapters. OS calls and platform-specific behavior stay behind this crate.
+- `snoutwire-nic-drivers` is a compatibility facade that re-exports the endpoints from `snoutwire-nic-hal`.
 - The tunnel in `bins/snoutwire/src/build.rs` owns one TUN endpoint (inner side) and one UDP endpoint (outer side). The frame pool belongs to the tunnel, not to an endpoint.
 
 Each call moves one L3 packet; nothing on the path carries or expects a link-layer header. The TUN device is a layer-3 device, so the kernel exchanges IP packets without Ethernet headers. Outer UDP payloads carry the tunnel fragments after encryption, protection and tagging. Heartbeat probes and echoes use the same pipeline, so there is no separate heartbeat socket.
@@ -18,14 +18,14 @@ Lengths are checked at the boundary. An inner packet is accepted only if it is a
 |---|---|---|
 | `UdpEndpoint` | Connected nonblocking UDP socket | Always compiled; binds `tunnel.listen` |
 | `UdpMesh` | Unconnected nonblocking UDP socket for many peers | Always compiled; binds the address it is given |
-| `TunEndpoint` | Layer 3 TUN device through `tappers` | Linux; creating the device needs `CAP_NET_ADMIN` |
+| `TunEndpoint` | Linux TUN through `tappers`; FreeBSD TUN through `/dev/tunN` and `ifconfig` | Linux needs `CAP_NET_ADMIN`; FreeBSD needs permission to create/configure interfaces |
 | `MemoryPort` | Bounded in-process queues | Always compiled; for tests |
 
-The constructor signatures are in the [`snoutwire-nic-drivers` README](../crates/snoutwire-nic-drivers/README.md). `snout run` uses `UdpEndpoint::open` and `TunEndpoint::open`, with `mtu` set to `fragmenter.max_datagram`. The easy VPN (`snout up`) uses `UdpMesh::bind` and `open_ipv4` or `open_dual`.
+The constructor signatures are in the [`snoutwire-nic-hal` README](../crates/snoutwire-nic-hal/README.md). `snout run` uses `UdpEndpoint::open` and `TunEndpoint::open`, with `mtu` set to `fragmenter.max_datagram`. The easy VPN (`snout up`) uses `UdpMesh::bind` and `open_ipv4` or `open_dual` on Linux.
 
 `UdpEndpoint::open` binds `listen` and connects to `peer`. The connection limits which addresses the socket receives from; the tunnel still authenticates every packet.
 
-`TunEndpoint` constructors create a new device exclusively, set its MTU, assign addresses, then bring it up. An existing interface is refused, never reused or reconfigured. An empty name, or a prefix above 32 (IPv4) or 128 (IPv6), returns `InvalidInput`; the name must also contain no NUL byte, and a name the kernel refuses returns the OS error. IPv4 addresses with a prefix below 31 also get the subnet broadcast address. `open` takes one IPv4 or IPv6 address and `open_dual` one of each. `open_ipv4` also writes `1` to `/proc/sys/net/ipv6/conf/NAME/disable_ipv6`, so the kernel adds no IPv6 link-local address (skipped when the kernel has no IPv6).
+`TunEndpoint` constructors create a new device exclusively, set its MTU, assign addresses, then bring it up. An existing interface is refused, never reused or reconfigured. An empty name or invalid prefix returns `InvalidInput`. Linux uses `snout0` by default and the `tappers` adapter; FreeBSD uses canonical `tunN` names (default `tun0`) and creates/destroys the interface through native tools. For IPv4 subnets below `/32`, FreeBSD adds an explicit route through the TUN; Linux leaves routing to the host. `open` takes one IPv4 or IPv6 address and `open_dual` one of each. IPv4-only setup disables automatic IPv6 configuration using the platform's native mechanism.
 
 ### UDP endpoint
 
@@ -62,11 +62,13 @@ cargo test -p snoutwire-nic-hal -p snoutwire-nic-drivers
 cargo xtask network-test
 ```
 
-`network-test` runs the `snoutwire-nic-drivers` tests, passing on any arguments after `--`. The UDP tests (`tests/udp.rs`) use a loopback socket and fail after 5 s. The TUN test (`tests/tun.rs`) runs its own test binary under `unshare -Urn` to get a user and network namespace; if `unshare -Urn true` fails, it returns early without checking the TUN device. Unit tests in `src/lib.rs` cover short writes and prefix validation, including which IPv4 prefixes get a broadcast address. The `snoutwire-nic-hal` tests (`tests/memory.rs`) cover the memory ports.
+`network-test` runs the portable endpoint tests, passing on any arguments after `--`. The UDP tests (`tests/udp.rs`) use loopback sockets. Linux TUN tests (`tests/tun.rs`) use user and network namespaces when available; FreeBSD TUN tests (`tests/tun_freebsd.rs`) create real interfaces and therefore require root and a FreeBSD host. Unit tests cover short writes, prefix validation and platform setup calculations. The memory-port tests cover the in-process endpoints.
 
 ## Limitations and deployment
 
-- The endpoint code has no platform-specific branches, but the TUN test needs Linux namespaces (`unshare`).
+- OS-specific endpoint operations are isolated in `snoutwire-nic-hal`; Linux TUN tests need namespaces, while FreeBSD TUN tests need a privileged native host.
+- The native FreeBSD TUN/UDP adapters are implemented, but the easy VPN (`snout up`) is still Linux-only: FreeBSD capability-mode confinement cannot support the current libp2p worker's outbound networking, DNS and interface monitoring. FreeBSD currently fails closed before setup rather than running an unsandboxed worker.
+- On FreeBSD, `snout cores` conservatively treats each usable logical CPU as a separate candidate; it does not currently group SMT siblings.
 - Creating a TUN device needs the privileges the OS requires; without them `snout run` does not start.
 - The TUN MTU is `fragmenter.max_datagram`, between 64 and 9600 bytes.
 - The [in-process measurements](performance.md) exclude these endpoints, sockets and the real IPFS transport, so they give no network or line-rate figure. Throughput and latency including devices are still to be measured.

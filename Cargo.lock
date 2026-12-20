@@ -3607,7 +3607,6 @@ dependencies = [
  "snoutwire-ipfs",
  "snoutwire-lane",
  "snoutwire-monitor",
- "snoutwire-nic-drivers",
  "snoutwire-nic-hal",
  "snoutwire-protect",
  "snoutwire-rosenpass",
@@ -3641,6 +3640,7 @@ name = "snoutwire-cpu-cores"
 version = "0.1.0"
 dependencies = [
  "core_affinity",
+ "snoutwire-nic-hal",
  "thiserror 2.0.21",
 ]
 
@@ -3736,7 +3736,6 @@ name = "snoutwire-nic-drivers"
 version = "0.1.0"
 dependencies = [
  "snoutwire-nic-hal",
- "tappers",
 ]
 
 [[package]]
@@ -3744,6 +3743,8 @@ name = "snoutwire-nic-hal"
 version = "0.1.0"
 dependencies = [
  "crossbeam-queue",
+ "rustix 1.1.6",
+ "tappers",
 ]
 
 [[package]]

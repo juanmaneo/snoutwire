@@ -13,7 +13,7 @@
 instance = "site-a"
 
 [tunnel]
-name = "snout0"
+name = "tun0"
 address = "10.77.0.1"
 prefix = 30
 listen = "0.0.0.0:7700"
@@ -38,7 +38,7 @@ The addresses and key path are examples. The key file must hold exactly 32 binar
 
 | Key | Default | Allowed | Meaning |
 |-----|---------|---------|---------|
-| `name` | `"snout0"` | not empty, no NUL | Name of the TUN device. |
+| `name` | `"tun0"` | not empty, no NUL | Name of the TUN device. |
 | `address` | `"10.77.0.1"` | an IP address | Address of the TUN device. |
 | `prefix` | 30 | up to 32 for an IPv4 `address`, up to 128 for IPv6 | Prefix length of `address`. |
 | `listen` | `"0.0.0.0:7700"` | `ip:port`, same family as `peer` | Local UDP address. |

@@ -6,12 +6,18 @@
 #[path = "common/paths.rs"]
 mod paths;
 
+#[cfg(target_os = "linux")]
 use std::net::{Ipv4Addr, SocketAddr, UdpSocket};
 use std::path::PathBuf;
+#[cfg(target_os = "linux")]
 use std::process::Command;
+#[cfg(target_os = "linux")]
 use std::sync::Arc;
+#[cfg(target_os = "linux")]
 use std::sync::atomic::Ordering;
+#[cfg(target_os = "linux")]
 use std::thread;
+#[cfg(target_os = "linux")]
 use std::time::{Duration, Instant};
 
 use snoutwire::vpn::{Up, init, up, up_with_host};
@@ -22,11 +28,16 @@ use snoutwire::{AppError, Signals};
 const BOOTSTRAP: &str = "/ip4/127.0.0.1/tcp/9/p2p/QmNnooDu7bfjPFoTZYxMNLWUQJyrVwtbZg5gBMjTezGAJN";
 
 // Set only for the child that runs the node inside its own namespaces.
+#[cfg(target_os = "linux")]
 const CHILD: &str = "SNOUT_VPN_NAMESPACE_CHILD";
+#[cfg(target_os = "linux")]
 const NAMESPACE_TEST: &str = "up_runs_the_node_in_a_namespace";
+#[cfg(target_os = "linux")]
 const FAILURES_TEST: &str = "up_reports_each_failure_after_device_setup_in_a_namespace";
+#[cfg(target_os = "linux")]
 const CRASH_TEST: &str = "up_gives_up_on_a_managed_ipfs_that_cannot_be_restarted";
 
+#[cfg(target_os = "linux")]
 fn namespaces_available() -> bool {
     Command::new("unshare")
         .args(["-Urn", "true"])
@@ -35,6 +46,7 @@ fn namespaces_available() -> bool {
 }
 
 // A state directory with a new identity and group secret.
+#[cfg(target_os = "linux")]
 fn state_in(label: &str) -> PathBuf {
     let dir = paths::temp_dir(label).expect("temp dir").join("state");
     init(&dir, None, &mut Vec::new()).expect("init writes the state");
@@ -59,6 +71,7 @@ fn options(dir: PathBuf, tun: &str, port: u16) -> Up {
 }
 
 // Asks the resolver at `address` for the IPv4 address of `name` until it answers.
+#[cfg(target_os = "linux")]
 fn lookup(address: Ipv4Addr, name: &str) -> Vec<u8> {
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)).expect("a client socket");
     socket
@@ -78,6 +91,7 @@ fn lookup(address: Ipv4Addr, name: &str) -> Vec<u8> {
     reply.unwrap_or_default()
 }
 
+#[cfg(target_os = "linux")]
 #[test]
 fn up_refuses_a_second_instance_before_starting_ipfs() {
     let dir = state_in("up-locked");
@@ -97,6 +111,7 @@ fn up_refuses_a_second_instance_before_starting_ipfs() {
     drop(snoutwire::vpn::state::lock(&dir).expect("identity can restart"));
 }
 
+#[cfg(target_os = "linux")]
 #[test]
 fn up_fails_closed_on_an_invalid_revocation_policy() {
     let dir = state_in("up-policy");
@@ -116,6 +131,7 @@ fn up_fails_closed_on_an_invalid_revocation_policy() {
     assert!(error.to_string().contains("64 hexadecimal"));
 }
 
+#[cfg(target_os = "linux")]
 #[test]
 fn up_explains_a_missing_state_directory() {
     let dir = paths::temp_dir("up-missing")
@@ -130,6 +146,7 @@ fn up_explains_a_missing_state_directory() {
     assert!(error.to_string().contains("run `snout init` first"));
 }
 
+#[cfg(target_os = "linux")]
 #[test]
 fn up_explains_a_missing_rosenpass_identity() {
     let dir = state_in("up-rosenpass");
@@ -147,6 +164,7 @@ fn up_explains_a_missing_rosenpass_identity() {
     );
 }
 
+#[cfg(target_os = "linux")]
 #[test]
 fn up_refuses_a_name_longer_than_an_announcement_carries() {
     let mut options = options(state_in("up-name"), "snout-up-b", 0);
@@ -160,6 +178,7 @@ fn up_refuses_a_name_longer_than_an_announcement_carries() {
     );
 }
 
+#[cfg(target_os = "linux")]
 #[test]
 fn up_stops_when_the_host_name_cannot_be_read() {
     let mut options = options(state_in("up-host"), "snout-up-host", 0);
@@ -171,6 +190,7 @@ fn up_stops_when_the_host_name_cannot_be_read() {
     assert!(error.to_string().contains("cannot read the host name"));
 }
 
+#[cfg(target_os = "linux")]
 #[test]
 fn up_explains_a_tun_device_it_cannot_create() {
     let error = up(
@@ -186,8 +206,20 @@ fn up_explains_a_tun_device_it_cannot_create() {
     );
 }
 
+#[cfg(target_os = "freebsd")]
+#[test]
+fn up_fails_closed_before_reading_state_until_worker_confinement_is_supported() {
+    let options = options(PathBuf::from("/missing/snoutwire-state"), "tun0", 0);
+    let error = up_with_host(&options, &Signals::default(), &mut Vec::new(), || {
+        Err(AppError::vpn("host function must not run"))
+    })
+    .expect_err("FreeBSD easy VPN needs a confined worker");
+    assert!(error.to_string().contains("worker sandbox"));
+}
+
 // The node runs for real only inside fresh user and network namespaces, where the TUN
 // device can be created. The test runs again there, as its own child process.
+#[cfg(target_os = "linux")]
 #[test]
 fn up_runs_the_node_in_a_namespace() {
     if std::env::var_os(CHILD).is_none() {
@@ -308,6 +340,7 @@ fn up_runs_the_node_in_a_namespace() {
 }
 
 // Each `up` runs in a thread of its own, as the privilege drop is per thread.
+#[cfg(target_os = "linux")]
 fn up_error(options: &Up) -> String {
     thread::scope(|scope| {
         scope
@@ -321,6 +354,7 @@ fn up_error(options: &Up) -> String {
 
 // The failures that come after the TUN device exists need the namespaces too; the
 // mount namespace is for hiding `/proc` from the node.
+#[cfg(target_os = "linux")]
 #[test]
 fn up_reports_each_failure_after_device_setup_in_a_namespace() {
     if std::env::var_os(CHILD).is_none() {
@@ -416,6 +450,7 @@ fn up_reports_each_failure_after_device_setup_in_a_namespace() {
     );
 }
 
+#[cfg(target_os = "linux")]
 fn wait_within(limit: Duration, mut done: impl FnMut() -> bool) -> bool {
     let deadline = Instant::now() + limit;
     while Instant::now() < deadline {
@@ -427,6 +462,7 @@ fn wait_within(limit: Duration, mut done: impl FnMut() -> bool) -> bool {
     done()
 }
 
+#[cfg(target_os = "linux")]
 #[test]
 fn up_gives_up_on_a_managed_ipfs_that_cannot_be_restarted() {
     if std::env::var_os(CHILD).is_none() {

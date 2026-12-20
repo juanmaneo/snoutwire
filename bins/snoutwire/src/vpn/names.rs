@@ -11,7 +11,6 @@
 
 use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr, UdpSocket};
 use std::path::Path;
-use std::process::{Command, Stdio};
 
 use data_encoding::HEXLOWER;
 
@@ -269,28 +268,7 @@ impl Resolver {
 /// # Errors
 /// Fails with the step that could not run or that `program` refused.
 pub fn register(program: &Path, tun: &str, server: Ipv4Addr) -> Result<(), String> {
-    let server = server.to_string();
-    let routing = format!("~{DOMAIN}");
-    let steps: [[&str; 3]; 3] = [
-        ["default-route", tun, "false"],
-        ["domain", tun, &routing],
-        ["dns", tun, &server],
-    ];
-    steps.iter().try_for_each(|args| {
-        let output = Command::new(program)
-            .args(args)
-            .stdin(Stdio::null())
-            .output()
-            .map_err(|error| format!("cannot run {}: {error}", program.display()))?;
-        output.status.success().then_some(()).ok_or_else(|| {
-            format!(
-                "`{} {}` failed: {}",
-                program.display(),
-                args.join(" "),
-                String::from_utf8_lossy(&output.stderr).trim()
-            )
-        })
-    })
+    snoutwire_nic_hal::register_resolver(program, tun, server)
 }
 
 /// Logs how names are served, and returns the resolver when it listens.

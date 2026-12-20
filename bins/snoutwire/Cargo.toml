@@ -25,7 +25,6 @@ snoutwire-protect.workspace = true
 snoutwire-heartbeat.workspace = true
 snoutwire-monitor.workspace = true
 snoutwire-config.workspace = true
-snoutwire-nic-drivers.workspace = true
 snoutwire-handshake.workspace = true
 snoutwire-group.workspace = true
 snoutwire-ipfs.workspace = true

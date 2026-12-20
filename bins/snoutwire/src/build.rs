@@ -15,8 +15,7 @@ use snoutwire_fragmenter::{
     DAMAGED_PORT, Fragment, FragmentConfig, INTACT_PORT, Inspect, Reassemble, Tag, fragment_pair,
 };
 use snoutwire_monitor::NodeSnapshot;
-use snoutwire_nic_drivers::{TunEndpoint, UdpEndpoint};
-use snoutwire_nic_hal::DatagramEndpoint;
+use snoutwire_nic_hal::{DatagramEndpoint, TunEndpoint, UdpEndpoint};
 use snoutwire_protect::{QcldpcCheck, QcldpcProtect, QcldpcUnprotect};
 use std::io;
 

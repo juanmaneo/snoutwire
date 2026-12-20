@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // SPDX-FileCopyrightText: 2026 Snoutwire contributors
 #![forbid(unsafe_code)]
-use snoutwire_nic_drivers::{UdpEndpoint, UdpMesh};
-use snoutwire_nic_hal::{AddressedEndpoint, DatagramEndpoint};
+use snoutwire_nic_hal::{AddressedEndpoint, DatagramEndpoint, UdpEndpoint, UdpMesh};
 use std::io::{self, ErrorKind};
 use std::net::{Ipv4Addr, SocketAddr, UdpSocket};
 use std::time::{Duration, Instant};

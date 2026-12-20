@@ -6,7 +6,7 @@ Two gates are required: **no `unsafe`** and **100 % line, region and function co
 
 * **Tests use public APIs.** Integration tests live in `tests/` next to `src/`, named after the module they cover (for example `crates/snoutwire-core/tests/frame.rs`). Private helpers are covered through their callers. Some `src/` files hold inline tests; see [Test files by crate](#test-files-by-crate).
 * **Library tests control time.** Functions take `now_ns`; tests use a `ManualClock` or explicit times and collect output with an emitter. `Lane::step(now_ns)` runs a lane on one thread. The tunnel itself uses wall time ([coding rules](development.md#coding-rules)).
-* **Library tests avoid sockets and devices.** Port-level code uses `MemoryPort` from `snoutwire-nic-hal`. Only the OS endpoints in `snoutwire-nic-drivers` open sockets or a TUN device; their tests use loopback UDP on `127.0.0.1` and, where `unshare -Urn` works, a TUN device in a user and network namespace ([OS network adapters](nic-hal.md#testing)). Temporary directories stand in for files such as the snapshot path.
+* **Library tests avoid sockets and devices.** Port-level code uses `MemoryPort` from `snoutwire-nic-hal`. OS endpoint tests in that crate use loopback UDP and, where available, native TUN devices ([OS network adapters](nic-hal.md#testing)). Temporary directories stand in for files such as the snapshot path.
 * **Binary tests** run `Tunnel::with_endpoints` over in-memory ports:
   * In `tests/build.rs` each endpoint is one side of a `MemoryPort` pair. `Scripted` endpoints can fail every receive or every send with an error kind the test chooses.
   * `memory_config` (`tests/common/config.rs`) puts the snapshot file in a temporary directory.
@@ -90,7 +90,7 @@ Regions are finer than lines. The constructs that create them, and how to cover 
 
 ## Current validation limits
 
-**Coverage.** The workspace gate passes: every measured file is at 100 % lines, regions and functions. Code under `tests/` directories is not measured.
+**Coverage.** The workspace gate is not currently passing. The latest focused HAL report reached 99.36 % regions and 99.82 % lines, below the 100 % gate; remaining uncovered regions are in kernel-backed TUN setup. A full workspace coverage run did not complete because the sandboxed VPN test environment could not access nameservers and write LLVM profile data. Code under `tests/` directories is not measured.
 
 **Namespace labs.** The labs run on one host. They do not show behaviour across independent machines, the Internet, CGNAT, or every public NAT and firewall. In the Circuit lab, the nodes reach each other only through the hub's circuits ([hub limits](../crates/snoutwire-ipfs/README.md#hubs)), establish PQ-backed sessions and pass full-size pings both ways. Network throughput has not been measured ([Prototype measurements](performance.md)).
 
@@ -135,8 +135,8 @@ Test files under `tests/` are named after the module they exercise:
 | `snoutwire-core` | `clock`, `emit`, `error`, `frame`, `func`, `hlc`, `hop`, `pool`, `shared_clock` |
 | `snoutwire-cpu-cores` | `common`, `measure`, `pin`, `place`, `topology`. The measurement and pinning tests use the cores the process may run on and return early when there are too few; `place` builds its own matrices with `Matrix::from_fn`, and one case goes past `MAX_CANDIDATES` |
 | `snoutwire-lane` | `common`, `lane`, `worker`, `workers` |
-| `snoutwire-nic-hal` | `memory` |
-| `snoutwire-nic-drivers` | `tun`, `udp` |
+| `snoutwire-nic-hal` | `memory`, `tun`, `tun_freebsd`, `udp` |
+| `snoutwire-nic-drivers` | compatibility re-exports; no tests |
 | `snoutwire-fragmenter` | `common`, `config`, `copy`, `error`, `fragment`, `func`, `layout`, `reassemble`, `sizes`, `tag` |
 | `snoutwire-crypto` | `cipher`, `error`, `func`, `replay` |
 | `snoutwire-protect` | `error`, `parallel`, `qcldpc`, `qcldpc_func` |
@@ -156,7 +156,7 @@ Test code inside `src/`, which the coverage gate counts:
   * `snoutwire-cpu-cores`: `topology.rs`
   * `snoutwire-lane`: `lane.rs`, `worker.rs`
   * `snoutwire-monitor`: `snapshot.rs`
-  * `snoutwire-nic-drivers`: `lib.rs`
+  * `snoutwire-nic-hal`: `os/`, including platform host, privilege, CPU topology and resolver adapters
   * `snoutwire-group`: `relay.rs`
   * `snoutwire-rosenpass`: `lib.rs`
   * `snoutwire-ipfs`: `client.rs`, `lib.rs`, `managed.rs`, `node.rs`, `policy.rs`, `private.rs`, `sandbox.rs` (Linux only), `wire.rs`

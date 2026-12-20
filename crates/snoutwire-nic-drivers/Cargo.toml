@@ -8,11 +8,10 @@ rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 publish.workspace = true
-description = "Safe OS TUN and UDP datagram endpoints"
+description = "Compatibility re-exports for the OS endpoints in snoutwire-nic-hal"
 
 [dependencies]
 snoutwire-nic-hal.workspace = true
-tappers.workspace = true
 
 [lints]
 workspace = true

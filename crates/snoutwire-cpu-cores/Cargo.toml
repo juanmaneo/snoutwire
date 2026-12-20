@@ -12,6 +12,7 @@ publish.workspace = true
 
 [dependencies]
 core_affinity.workspace = true
+snoutwire-nic-hal.workspace = true
 thiserror.workspace = true
 
 [lints]

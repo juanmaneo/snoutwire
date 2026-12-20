@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Snoutwire contributors
 #![forbid(unsafe_code)]
 #![allow(clippy::expect_used)]
+#![cfg(target_os = "linux")]
 #[allow(dead_code)]
 #[path = "common/paths.rs"]
 mod paths;

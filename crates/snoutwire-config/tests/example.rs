@@ -18,7 +18,7 @@ fn example_is_the_documented_configuration() {
     let config = example();
     assert_eq!(config.general.instance, "snoutwire");
     assert_eq!(config.general.frame_pool, 4096);
-    assert_eq!(config.tunnel.name, "snout0");
+    assert_eq!(config.tunnel.name, "tun0");
     assert_eq!(config.tunnel.address, IpAddr::from([10, 77, 0, 1]));
     assert_eq!(config.tunnel.prefix, 30);
     assert_eq!(config.tunnel.listen, SocketAddr::from(([0, 0, 0, 0], 7700)));

@@ -49,7 +49,7 @@ pub struct Tunnel {
 impl Default for Tunnel {
     fn default() -> Self {
         Self {
-            name: "snout0".into(),
+            name: "tun0".into(),
             address: IpAddr::from([10, 77, 0, 1]),
             prefix: 30,
             listen: SocketAddr::from(([0, 0, 0, 0], 7700)),

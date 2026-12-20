@@ -5,7 +5,7 @@ instance = "snoutwire"
 frame_pool = 4096
 
 [tunnel]
-name = "snout0"
+name = "tun0"
 address = "10.77.0.1"
 prefix = 30
 listen = "0.0.0.0:7700"

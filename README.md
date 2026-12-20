@@ -7,9 +7,13 @@
 > [!WARNING]
 > **Work in progress.** Nothing here is stable yet: APIs, layout, and behavior can change at any time.
 
-Snoutwire is a peer-to-peer VPN for Linux. Nodes discover each other through IPFS and establish
-encrypted tunnels after a mandatory post-quantum key exchange. If direct UDP is blocked, Snoutwire
-can relay encrypted traffic through IPFS circuits.
+Snoutwire is a peer-to-peer VPN for Linux, with FreeBSD support in progress. On Linux, nodes discover
+each other through IPFS and establish encrypted tunnels after a mandatory post-quantum key exchange.
+If direct UDP is blocked, Snoutwire can relay encrypted traffic through IPFS circuits.
+
+The FreeBSD HAL has a native TUN adapter, but the easy VPN (`snout up`) remains unavailable there
+until the IPFS worker can be confined without weakening its Linux sandbox guarantees. It fails
+explicitly rather than running an unsandboxed worker.
 
 Each node gets an IPv4 address; IPv6 is optional. Connections
 depend on available relays and network firewall rules.
@@ -17,7 +21,7 @@ depend on available relays and network firewall rules.
 ## Quick start
 
 Build `snout` with Rust/Cargo. It is a single binary: IPFS runs inside it, in a sandboxed
-worker process. Linux 6.2 or newer is required (Landlock).
+worker process. The easy VPN currently requires Linux 6.2 or newer (Landlock).
 
 ```sh
 cargo build --release -p snoutwire

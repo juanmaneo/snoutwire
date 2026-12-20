@@ -117,7 +117,7 @@ pub enum Command {
     Up {
         #[arg(long, default_value = vpn::DEFAULT_DIR, help = "Directory of the node identity and the group secret")]
         dir: PathBuf,
-        #[arg(long, default_value = "snout0", help = "Name of the TUN device")]
+        #[arg(long, default_value = snoutwire_nic_hal::DEFAULT_TUN_NAME, help = "Name of the TUN device")]
         tun: String,
         #[arg(long, default_value_t = 51820, help = "UDP port of the tunnel")]
         port: u16,
@@ -150,7 +150,7 @@ pub enum Command {
         debug: bool,
         #[arg(
             long,
-            help = "Make systemd-resolved send .snout lookups to this node (runs resolvectl)"
+            help = "On Linux, make systemd-resolved send .snout lookups to this node (runs resolvectl)"
         )]
         resolved: bool,
     },
@@ -243,23 +243,30 @@ pub fn execute_with_input(
             name,
             debug,
             resolved,
-        } => vpn::up(
-            &vpn::Up {
-                dir,
-                tun,
-                port,
-                bootstrap,
-                worker: None,
-                endpoints,
-                stun,
-                ipv6,
-                name,
-                debug,
-                resolved: resolved.then_some(PathBuf::from("resolvectl")),
-            },
-            signals,
-            out,
-        ),
+        } => {
+            let resolved = if resolved {
+                Some(snoutwire_nic_hal::default_resolver_program().map_err(AppError::from)?)
+            } else {
+                None
+            };
+            vpn::up(
+                &vpn::Up {
+                    dir,
+                    tun,
+                    port,
+                    bootstrap,
+                    worker: None,
+                    endpoints,
+                    stun,
+                    ipv6,
+                    name,
+                    debug,
+                    resolved,
+                },
+                signals,
+                out,
+            )
+        }
     }
 }
 

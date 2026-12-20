@@ -18,7 +18,7 @@ pub mod state;
 pub mod stun;
 
 use std::collections::VecDeque;
-use std::fs;
+
 use std::io::{self, Write};
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -31,8 +31,7 @@ use snoutwire_config::LogLevel;
 use snoutwire_core::{Clock, MAX_FRAME_LEN, MonotonicClock, SharedClock};
 use snoutwire_group::MAX_NAME_LEN;
 use snoutwire_ipfs::{Managed, Multiaddr};
-use snoutwire_nic_drivers::{TunEndpoint, UdpMesh};
-use snoutwire_nic_hal::{AddressedEndpoint, DatagramEndpoint};
+use snoutwire_nic_hal::{AddressedEndpoint, DatagramEndpoint, TunEndpoint, UdpMesh};
 
 use crate::build::transient;
 use crate::error::AppError;
@@ -84,6 +83,9 @@ pub fn up_with_host(
     out: &mut dyn Write,
     host: fn() -> Result<String, AppError>,
 ) -> Result<(), AppError> {
+    privileges::ensure_supported().map_err(|error| {
+        AppError::vpn(format!("cannot run the easy VPN on this platform: {error}"))
+    })?;
     let name = match &options.name {
         Some(name) => name.clone(),
         None => host()?,
@@ -143,7 +145,7 @@ pub fn up_with_host(
         .as_ref()
         .ok()
         .zip(options.resolved.as_ref())
-        .map(|(_, program)| names::register(program, &options.tun, address));
+        .map(|(_, program)| names::register(program, tun.name(), address));
     privileges::restrict()
         .map_err(|error| AppError::vpn(format!("cannot drop VPN setup privileges: {error}")))?;
     // The worker starts only after the setup capabilities have been dropped.
@@ -175,14 +177,10 @@ pub fn up_with_host(
     log.info(format_args!(
         "group {}; address {address} on {}; UDP {port}",
         state::fingerprint(&group),
-        options.tun,
+        tun.name(),
     ));
     if options.ipv6 {
-        log.info(format_args!(
-            "IPv6 {} on {}",
-            node.address_v6(),
-            options.tun
-        ));
+        log.info(format_args!("IPv6 {} on {}", node.address_v6(), tun.name()));
     }
     let resolver = names::started(&mut log, resolver, registered);
     let observed = std::sync::Arc::default();
@@ -471,7 +469,7 @@ fn report(
 }
 
 fn host_name() -> Result<String, AppError> {
-    host_name_from(fs::read_to_string("/proc/sys/kernel/hostname"))
+    host_name_from(snoutwire_nic_hal::host_name())
 }
 
 // The name is taken from the kernel's text, which must not be empty.

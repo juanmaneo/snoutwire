@@ -48,7 +48,7 @@ SIGINT and SIGTERM stop the run; SIGHUP reloads the configuration as described i
 
 ## The easy VPN
 
-Build with `cargo build --release -p snoutwire`; the result is one binary, `target/release/snout`. `snout up` needs Linux 6.2 or newer, for the IPFS worker's sandbox. To install it as a boot service, see [Linux boot service](../../contrib/README.md).
+Build with `cargo build --release -p snoutwire`; the result is one binary, `target/release/snout`. `snout up` currently requires Linux 6.2 or newer for the IPFS worker's Landlock sandbox. FreeBSD has native TUN/UDP adapters, but `snout up` fails closed until an equivalent worker sandbox can support the current libp2p networking. To install it as a boot service on Linux, see [Linux boot service](../../contrib/README.md).
 
 ```sh
 sudo snout init                                  # first node: prints the group secret
@@ -143,6 +143,6 @@ Known gaps in the prototype:
 
 ## Dependencies
 
-Workspace crates: `snoutwire-config`, `snoutwire-core`, `snoutwire-cpu-cores`, `snoutwire-crypto`, `snoutwire-fragmenter`, `snoutwire-group`, `snoutwire-handshake`, `snoutwire-heartbeat`, `snoutwire-ipfs`, `snoutwire-lane`, `snoutwire-monitor`, `snoutwire-nic-drivers`, `snoutwire-nic-hal`, `snoutwire-protect` and `snoutwire-rosenpass`. External: `anyhow`, `chacha20poly1305`, `clap`, `data-encoding`, `getifaddrs`, `rustix`, `serde`, `serde_json`, `signal-hook`, `subtle`, `thiserror` and `zeroize`. Dev: `core_affinity`, `rustix` (`net`) and `toml`. Every file in `src/` declares `#![forbid(unsafe_code)]`.
+Workspace crates: `snoutwire-config`, `snoutwire-core`, `snoutwire-cpu-cores`, `snoutwire-crypto`, `snoutwire-fragmenter`, `snoutwire-group`, `snoutwire-handshake`, `snoutwire-heartbeat`, `snoutwire-ipfs`, `snoutwire-lane`, `snoutwire-monitor`, `snoutwire-nic-hal`, `snoutwire-protect` and `snoutwire-rosenpass`. External: `anyhow`, `chacha20poly1305`, `clap`, `data-encoding`, `getifaddrs`, `rustix`, `serde`, `serde_json`, `signal-hook`, `subtle`, `thiserror` and `zeroize`. Dev: `core_affinity`, `rustix` (`net`) and `toml`. Every file in `src/` declares `#![forbid(unsafe_code)]`.
 
 See also [Configuration](../../doc/configuration.md), [Architecture](../../doc/architecture.md) and [Monitoring](../../doc/monitoring.md).
